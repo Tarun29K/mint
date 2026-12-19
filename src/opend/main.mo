@@ -4,6 +4,7 @@ import Cycles "mo:base/ExperimentalCycles";
 import NFTActorClass "../nft/nft";
 import HashMap "mo:base/HashMap";
 import List "mo:base/List";
+import Iter "mo:base/Iter";
 
 actor OpenD {
 
@@ -52,6 +53,11 @@ actor OpenD {
         return List.toArray(userNFTs);
     };
 
+    public query func getListedNFTs() : async [Principal] {
+        let ids = Iter.toArray(mapOfListings.keys());
+        return ids;
+    };
+
     public shared(msg) func listItem(itemId : Principal, price : Nat) : async Text {
         var item : NFTActorClass.NFT = switch (mapOfNFTs.get(itemId)) {
             case null return "NFT doesn't exist !";
@@ -76,11 +82,29 @@ actor OpenD {
         return Principal.fromActor(OpenD);
     };
 
-    public query func isListed(id : Principal) : async Bool {
-        if(mapOfListings.get(id) == null) {
+    public query func isListed(itemId : Principal) : async Bool {
+        if(mapOfListings.get(itemId) == null) {
             return false;
         } else {
             return true;
         };
+    };
+
+    public query func getOriginalOwner(itemId : Principal) : async Principal {
+        var listing : Listing = switch(mapOfListings.get(itemId)) {
+            case null return Principal.fromText("");
+            case (?result) result;
+        };
+
+        return listing.itemOwner;
+    };
+
+    public query func getListedNFTPrice(itemId : Principal) : async Nat {
+        var listing : Listing = switch(mapOfListings.get(itemId)) {
+            case null return 0;
+            case (?result) result;
+        };
+
+        return listing.itemPrice;
     };
 }

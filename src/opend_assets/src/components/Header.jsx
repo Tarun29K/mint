@@ -9,11 +9,16 @@ import CURRENT_USER_ID from "../index";
 
 function Header() {
   const [userOwnedGallery, setOwnedGallery] = useState();
+  const [listingGallery, setListingGallery] = useState();
   
   async function getNFTs() {
     const userNFTIds = await opend.getOwnedNFTs(CURRENT_USER_ID);
-    console.log(userNFTIds);
-    setOwnedGallery(<Gallery ids={userNFTIds} />);
+    console.log("User NFTs: " + userNFTIds);
+    setOwnedGallery(<Gallery title="My NFTs !" ids={userNFTIds} role="collection"/>);
+
+    const listedNFTIds = await opend.getListedNFTs();
+    console.log("Listed NFTs: " + listedNFTIds);
+    setListingGallery(<Gallery title="Discover !" ids={listedNFTIds} role="discover"/>);
   };
 
   useEffect(() => {
@@ -54,7 +59,7 @@ function Header() {
         </Route>
         
         <Route path="/discover">
-          <h1>Discover !</h1>
+          {listingGallery}
         </Route>
 
         <Route path="/minter">
