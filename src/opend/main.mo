@@ -107,4 +107,34 @@ actor OpenD {
 
         return listing.itemPrice;
     };
+
+    public shared(msg) func completePurchase(itemId : Principal, sellerId : Principal, buyerId : Principal) : async Text {
+        var purchasedNFT : NFTActorClass.NFT =  switch (mapOfNFTs.get(itemId)) {
+            case null return "NFT doesn't exist >:(";
+            case (?result) result;
+        };
+
+        let transferResult = await purchasedNFT.transferOwnership(buyerId);
+        if(transferResult == "Success !") {
+            //remove current listing
+            mapOfListings.delete(itemId);
+
+            //remove current ownership            
+            var ownedNFTs : List.List<Principal> = switch (mapOfOwners.get(sellerId)) {
+                case null List.nil<Principal>();
+                case (?result) result;
+            };
+
+            ownedNFTs := List.filter(ownedNFTs, func (listItemId : Principal) : Bool {
+                return listItemId != itemId;
+            });
+
+            //add new ownership
+            addToOwnershipMap(buyerId, itemId);
+            return "Success !";
+
+        } else {
+            return "Error: Transfer Failed :(";
+        };
+    };
 }
